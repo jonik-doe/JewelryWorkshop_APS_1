@@ -1,0 +1,90 @@
+﻿@model IEnumerable<JewelryWorkshop_APS.Models.Promotion>
+
+@{
+    ViewData["Title"] = "Акции и скидки";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/promotions.css" />
+}
+
+<div class="promotions-header">
+    <div class="promotions-icon">
+        <i class="fas fa-tags"></i>
+    </div>
+    <h1>Акции и скидки</h1>
+    <p>Специальные предложения и выгодные скидки для вас</p>
+</div>
+
+<!-- Текущие акции -->
+<h2 class="section-title">🔥 Действующие акции</h2>
+
+@if (Model.Any())
+{
+    <div class="promotions-grid">
+        @foreach (var promotion in Model)
+        {
+            <div class="promotion-card">
+                <div class="promotion-badge">
+                    -@(promotion.DiscountPercent?.ToString("N0") ?? "0")%
+                </div>
+                <div class="promotion-image">
+                    <img src="~/images/no-image.png" class="promotion-img" alt="@promotion.Title">
+                </div>
+                <div class="promotion-info">
+                    <h3 class="promotion-title">@promotion.Title</h3>
+                    <p class="promotion-description">@promotion.Description</p>
+                    <div class="promotion-dates">
+                        <i class="far fa-calendar-alt"></i>
+                        @promotion.StartDate.ToString("dd.MM.yyyy") - @promotion.EndDate.ToString("dd.MM.yyyy")
+                    </div>
+                    <div class="promotion-discount">
+                        <i class="fas fa-percent"></i>
+                        Скидка <span class="discount-value">@(promotion.DiscountPercent?.ToString("N0") ?? "0")%</span> на все товары
+                    </div>
+                    <a asp-controller="Products" asp-action="Catalog" class="promotion-btn">В каталог →</a>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="empty-promotions">
+        <i class="fas fa-gift"></i>
+        <h3>Нет действующих акций</h3>
+        <p>Следите за обновлениями, скоро появятся новые предложения!</p>
+    </div>
+}
+
+<!-- Предстоящие акции -->
+@if (ViewBag.Upcoming != null && ((IEnumerable<JewelryWorkshop_APS.Models.Promotion>)ViewBag.Upcoming).Any())
+{
+    <h2 class="section-title mt-5">📅 Скоро стартуют</h2>
+    <div class="promotions-grid">
+        @foreach (var promotion in ViewBag.Upcoming as IEnumerable<JewelryWorkshop_APS.Models.Promotion>)
+        {
+            <div class="promotion-card">
+                <div class="promotion-badge" style="background: #ffc107; color: #000;">
+                    Скоро
+                </div>
+                <div class="promotion-image">
+                    <img src="~/images/no-image.png" class="promotion-img" alt="@promotion.Title">
+                </div>
+                <div class="promotion-info">
+                    <h3 class="promotion-title">@promotion.Title</h3>
+                    <p class="promotion-description">@promotion.Description</p>
+                    <div class="promotion-dates">
+                        <i class="far fa-calendar-alt"></i>
+                        Старт: @promotion.StartDate.ToString("dd.MM.yyyy")
+                    </div>
+                    <div class="promotion-discount">
+                        <i class="fas fa-percent"></i>
+                        Скидка <span class="discount-value">@(promotion.DiscountPercent?.ToString("N0") ?? "0")%</span>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

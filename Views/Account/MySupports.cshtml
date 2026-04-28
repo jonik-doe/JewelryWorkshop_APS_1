@@ -1,0 +1,88 @@
+﻿@model IEnumerable<JewelryWorkshop_APS.Models.Support>
+
+@{
+    ViewData["Title"] = "Мои обращения";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" />
+}
+
+<div class="row">
+    <!-- Боковое меню -->
+    <div class="col-md-3 mb-4">
+        <div class="profile-sidebar">
+            <div class="profile-sidebar-header">
+                <div class="profile-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h5 class="profile-name">@Context.Session.GetString("UserName")</h5>
+                <p class="profile-email">@Context.Session.GetString("UserEmail")</p>
+            </div>
+            <ul class="profile-nav">
+                <li><a asp-action="Profile"><i class="fas fa-user-circle"></i> Мой профиль</a></li>
+                <li><a asp-action="MyOrders"><i class="fas fa-truck"></i> Мои заказы</a></li>
+                <li><a asp-action="MySupports" class="active"><i class="fas fa-headset"></i> Мои обращения</a></li>
+                <li><a asp-action="ChangePassword"><i class="fas fa-lock"></i> Сменить пароль</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Список обращений -->
+    <div class="col-md-9">
+        <h3 class="mb-4">Мои обращения в поддержку</h3>
+
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-envelope-open-text fa-3x text-muted mb-3"></i>
+                <h4>У вас пока нет обращений</h4>
+                <p class="text-muted">Перейдите в раздел "Обратная связь", чтобы задать вопрос</p>
+                <a asp-controller="Support" asp-action="Index" class="btn-gold">Написать в поддержку</a>
+            </div>
+        }
+        else
+        {
+            <div class="list-group">
+                @foreach (var support in Model)
+                {
+                    <div class="list-group-item mb-3 rounded-3 shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="mb-1">@support.Subject</h5>
+                                <small class="text-muted">
+                                    <i class="far fa-calendar-alt"></i> @support.CreatedDate.ToString("dd.MM.yyyy HH:mm")
+                                </small>
+                            </div>
+                            <div>
+                                @if (support.Status?.Name == "обработана")
+                                {
+                                    <span class="badge bg-success px-3 py-2">✅ Обработана</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark px-3 py-2">⏳ На рассмотрении</span>
+                                }
+                            </div>
+                        </div>
+                        <hr />
+                        <p class="mb-2">@support.Message</p>
+                        @if (support.Status?.Name == "обработана")
+                        {
+                            <small class="text-success">
+                                <i class="fas fa-check-circle"></i> Ваше сообщение рассмотрено. Ответ отправлен на ваш email.
+                            </small>
+                        }
+                        else
+                        {
+                            <small class="text-muted">
+                                <i class="fas fa-clock"></i> Ожидайте ответа. Обычно мы отвечаем в течение 24 часов.
+                            </small>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

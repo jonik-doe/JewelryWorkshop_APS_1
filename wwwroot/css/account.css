@@ -1,0 +1,351 @@
+﻿/* =============================================
+   ACCOUNT.CSS - СТИЛИ ДЛЯ ЛИЧНОГО КАБИНЕТА
+   ============================================= */
+
+:root {
+    --gold: #D4AF37;
+    --gold-dark: #c5a028;
+    --gray: #6c757d;
+    --light-gray: #f8f9fa;
+    --dark: #2c2c2c;
+}
+
+/* ---------- Боковое меню ---------- */
+.profile-sidebar {
+    background: var(--light-gray);
+    border-radius: 12px;
+    padding: 0;
+    overflow: hidden;
+}
+
+.profile-sidebar-header {
+    background: var(--gold);
+    color: #000;
+    padding: 20px;
+    text-align: center;
+}
+
+.profile-avatar {
+    width: 80px;
+    height: 80px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+}
+
+    .profile-avatar i {
+        font-size: 2.5rem;
+        color: var(--gold);
+    }
+
+.profile-name {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.profile-email {
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+
+.profile-nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+    .profile-nav li {
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .profile-nav a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 20px;
+        color: var(--dark);
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+        .profile-nav a i {
+            width: 22px;
+            color: var(--gold);
+        }
+
+        .profile-nav a:hover,
+        .profile-nav a.active {
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--gold-dark);
+        }
+
+/* ---------- Карточка профиля ---------- */
+.profile-card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    border: 1px solid #eee;
+}
+
+.profile-card-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--gold);
+    display: inline-block;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+    .form-control:focus {
+        border-color: var(--gold);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+    }
+
+/* ---------- Карточка заказа ---------- */
+.order-card {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 1px solid #eee;
+    overflow: hidden;
+}
+
+.order-header {
+    background: var(--light-gray);
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.order-number {
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+    .order-number a {
+        color: var(--dark);
+        text-decoration: none;
+    }
+
+        .order-number a:hover {
+            color: var(--gold-dark);
+        }
+
+.order-date {
+    font-size: 0.85rem;
+    color: var(--gray);
+}
+
+.order-status {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-new {
+    background: #17a2b8;
+    color: white;
+}
+
+.status-processing {
+    background: #ffc107;
+    color: #000;
+}
+
+.status-shipped {
+    background: #007bff;
+    color: white;
+}
+
+.status-delivered {
+    background: #28a745;
+    color: white;
+}
+
+.status-cancelled {
+    background: #dc3545;
+    color: white;
+}
+
+.order-total {
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.order-body {
+    padding: 15px 20px;
+}
+
+.order-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.order-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+    .order-item:last-child {
+        border-bottom: none;
+    }
+
+.order-item-name {
+    flex: 2;
+}
+
+.order-item-quantity {
+    flex: 1;
+    text-align: center;
+}
+
+.order-item-price {
+    flex: 1;
+    text-align: right;
+}
+
+.order-footer {
+    background: #fafafa;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: flex-end;
+    border-top: 1px solid #eee;
+}
+
+/* ---------- Детали заказа ---------- */
+.detail-section {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #eee;
+}
+
+.detail-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--gold);
+    display: inline-block;
+}
+
+.info-row {
+    display: flex;
+    padding: 8px 0;
+    border-bottom: 1px dashed #eee;
+}
+
+.info-label {
+    width: 180px;
+    font-weight: 600;
+    color: var(--gray);
+}
+
+.info-value {
+    flex: 1;
+}
+
+/* ---------- Кнопки ---------- */
+.btn-gold {
+    background: var(--gold);
+    color: #000;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 30px;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+    .btn-gold:hover {
+        background: var(--gold-dark);
+        transform: translateY(-2px);
+    }
+
+.btn-outline-gold {
+    background: transparent;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    padding: 8px 20px;
+    border-radius: 30px;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-block;
+}
+
+    .btn-outline-gold:hover {
+        background: var(--gold);
+        color: #000;
+        text-decoration: none;
+    }
+
+/* ---------- Уведомления ---------- */
+.alert-floating {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    max-width: 400px;
+    z-index: 9999;
+}
+
+/* ---------- Адаптивность ---------- */
+@media (max-width: 768px) {
+    .order-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .order-item {
+        flex-direction: column;
+        text-align: center;
+        gap: 5px;
+    }
+
+    .order-item-name,
+    .order-item-quantity,
+    .order-item-price {
+        width: 100%;
+        text-align: center;
+    }
+
+    .info-row {
+        flex-direction: column;
+    }
+
+    .info-label {
+        width: 100%;
+        margin-bottom: 5px;
+    }
+}

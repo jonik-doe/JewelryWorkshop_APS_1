@@ -1,0 +1,196 @@
+﻿@model IEnumerable<JewelryWorkshop_APS.Models.Order>
+
+@{
+    ViewData["Title"] = "Мои заказы";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .order-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            transition: box-shadow 0.3s;
+        }
+
+            .order-card:hover {
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            }
+
+        .order-header {
+            background-color: #f8f9fa;
+            padding: 12px 20px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .order-number {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .order-date {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .order-body {
+            padding: 15px 20px;
+        }
+
+        .order-footer {
+            background-color: #f8f9fa;
+            padding: 10px 20px;
+            border-top: 1px solid #ddd;
+            text-align: right;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-new {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .status-processing {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+        .status-shipped {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .status-delivered {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .status-cancelled {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-details {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 6px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+
+            .btn-details:hover {
+                background-color: #5a6268;
+                color: white;
+                text-decoration: none;
+            }
+
+        .empty-orders {
+            text-align: center;
+            padding: 50px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+        }
+
+            .empty-orders i {
+                font-size: 3rem;
+                color: #6c757d;
+                margin-bottom: 15px;
+            }
+    </style>
+}
+
+<div class="container">
+    <h2 class="mb-4">Мои заказы</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-orders">
+            <i class="fas fa-shopping-bag"></i>
+            <h4>У вас пока нет заказов</h4>
+            <p class="text-muted">Перейдите в каталог, чтобы сделать первый заказ</p>
+            <a asp-controller="Products" asp-action="Catalog" class="btn btn-dark">В каталог</a>
+        </div>
+    }
+    else
+    {
+        foreach (var order in Model)
+        {
+            // Определяем класс статуса
+            string statusClass = "status-new";
+            string statusName = order.Status?.Name ?? "новый";
+
+            switch (statusName.ToLower())
+            {
+                case "новый":
+                    statusClass = "status-new";
+                    break;
+                case "обрабатывается":
+                    statusClass = "status-processing";
+                    break;
+                case "отправлен":
+                    statusClass = "status-shipped";
+                    break;
+                case "доставлен":
+                    statusClass = "status-delivered";
+                    break;
+                case "отменен":
+                    statusClass = "status-cancelled";
+                    break;
+            }
+
+            <div class="order-card">
+                <div class="order-header">
+                    <span class="order-number">Заказ №@order.OrderNumber</span>
+                    <span class="order-date">
+                        <i class="far fa-calendar-alt"></i> @order.CreatedDate.ToString("dd.MM.yyyy HH:mm")
+                    </span>
+                </div>
+                <div class="order-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <strong>Способ доставки:</strong>
+                            @{
+                                var deliveryName = order.DeliveryMethod?.Name ?? (order.DeliveryMethodId == 1 ? "Курьером" :
+                                (order.DeliveryMethodId == 2 ? "Почта России" :
+                                (order.DeliveryMethodId == 3 ? "Самовывоз" : "Не указан")));
+                            }
+                            @deliveryName
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Способ оплаты:</strong>
+                            @{
+                                var paymentName = order.PaymentMethod?.Name ?? (order.PaymentMethodId == 1 ? "Картой онлайн" :
+                                (order.PaymentMethodId == 2 ? "Наличными при получении" :
+                                (order.PaymentMethodId == 3 ? "Картой при получении" : "Не указан")));
+                            }
+                            @paymentName
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Статус:</strong>
+                            <span class="status-badge @statusClass">@statusName</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-footer">
+                    <span class="fw-bold me-3">Итого: @order.TotalAmount.ToString("N0") ₽</span>
+                    <a asp-action="OrderDetails" asp-route-id="@order.Id" class="btn-details">Подробнее</a>
+                </div>
+            </div>
+        }
+    }
+</div>

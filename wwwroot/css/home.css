@@ -1,0 +1,241 @@
+﻿/* =============================================
+   HOME.CSS - СТИЛИ ДЛЯ ГЛАВНОЙ СТРАНИЦЫ
+   ============================================= */
+
+:root {
+    --gold: #D4AF37;
+    --gold-dark: #c5a028;
+    --gold-light: #f5e6b8;
+    --dark: #2c2c2c;
+    --gray: #6c757d;
+    --light-gray: #f8f9fa;
+}
+
+/* ---------- Слайдер ---------- */
+.slider-container {
+    margin-bottom: 3rem;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.slider-image {
+    height: 450px;
+    width: 100%;
+    object-fit: cover;
+    filter: brightness(0.75);
+    transition: transform 0.5s ease;
+}
+
+.carousel-item:hover .slider-image {
+    transform: scale(1.02);
+}
+
+.slider-caption {
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 16px;
+    padding: 20px 30px;
+    backdrop-filter: blur(5px);
+}
+
+    .slider-caption h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .slider-caption p {
+        font-size: 1.1rem;
+        margin-bottom: 15px;
+    }
+
+/* ---------- Секция популярных товаров ---------- */
+.section-title {
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 2rem;
+    font-weight: 600;
+    position: relative;
+    padding-bottom: 15px;
+}
+
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 3px;
+        background: var(--gold);
+    }
+
+/* ---------- Карточки товаров ---------- */
+.product-card {
+    border: 1px solid #eee;
+    border-radius: 12px;
+    transition: transform 0.3s, box-shadow 0.3s;
+    overflow: hidden;
+    background: white;
+    height: 100%;
+}
+
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+/* Контейнер изображения — главное исправление */
+.product-image-container {
+    width: 100%;
+    height: 220px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--light-gray);
+    padding: 15px;
+}
+
+/* Само изображение — сохраняет пропорции */
+.product-image {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+}
+
+.product-card:hover .product-image {
+    transform: scale(1.05);
+}
+
+.product-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.product-article {
+    font-size: 0.7rem;
+    color: var(--gray);
+    margin-bottom: 8px;
+}
+
+/* Цены */
+.old-price {
+    text-decoration: line-through;
+    color: var(--gray);
+    font-size: 0.8rem;
+}
+
+.discount-badge {
+    background: #dc3545;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    margin-left: 6px;
+}
+
+.current-price {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--gold-dark);
+}
+
+/* Бейджи наличия */
+.stock-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 15px;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.stock-in {
+    background: #28a745;
+    color: white;
+}
+
+.stock-expected {
+    background: #ffc107;
+    color: #000;
+}
+
+.stock-out {
+    background: #dc3545;
+    color: white;
+}
+
+/* Кнопки */
+.btn-gold {
+    background: var(--gold);
+    color: #000;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 25px;
+    transition: all 0.3s;
+    display: inline-block;
+    text-decoration: none;
+}
+
+    .btn-gold:hover {
+        background: var(--gold-dark);
+        transform: translateY(-2px);
+        text-decoration: none;
+        color: #000;
+    }
+
+.btn-outline-dark-sm {
+    background: transparent;
+    border: 1px solid var(--dark);
+    color: var(--dark);
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+    display: inline-block;
+    text-decoration: none;
+}
+
+    .btn-outline-dark-sm:hover {
+        background: var(--dark);
+        color: white;
+        text-decoration: none;
+    }
+
+/* ---------- Адаптивность ---------- */
+@media (max-width: 768px) {
+    .slider-image {
+        height: 250px;
+    }
+
+    .slider-caption {
+        padding: 10px 15px;
+    }
+
+        .slider-caption h3 {
+            font-size: 1.2rem;
+        }
+
+        .slider-caption p {
+            font-size: 0.8rem;
+        }
+
+    .section-title {
+        font-size: 1.5rem;
+    }
+
+    .product-image-container {
+        height: 160px;
+    }
+
+    .current-price {
+        font-size: 1rem;
+    }
+}

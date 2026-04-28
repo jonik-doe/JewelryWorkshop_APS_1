@@ -1,0 +1,94 @@
+﻿@model JewelryWorkshop_APS.Models.User
+
+@{
+    ViewData["Title"] = "Мой профиль";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" />
+}
+
+<div class="row">
+    <!-- Боковое меню -->
+    <div class="col-md-3 mb-4">
+        <div class="profile-sidebar">
+            <div class="profile-sidebar-header">
+                <div class="profile-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h5 class="profile-name">@Model.FullName</h5>
+                <p class="profile-email">@Model.Email</p>
+            </div>
+            <ul class="profile-nav">
+                <li><a class="active" asp-action="Profile"><i class="fas fa-user-circle"></i> Мой профиль</a></li>
+                <li><a asp-action="MyOrders"><i class="fas fa-truck"></i> Мои заказы</a></li>
+                <li><a asp-action="MySupports"><i class="fas fa-headset"></i> Мои обращения</a></li>
+                <li><a asp-action="ChangePassword"><i class="fas fa-lock"></i> Сменить пароль</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Форма профиля -->
+    <div class="col-md-9">
+        <div class="profile-card">
+            <h3 class="profile-card-title">Личные данные</h3>
+
+            <form asp-action="Profile" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="RoleId" />
+                <input type="hidden" asp-for="StatusId" />
+                <input type="hidden" asp-for="RegistrationDate" />
+                <input type="hidden" asp-for="Discount" />
+
+                <div class="form-group">
+                    <label asp-for="FullName" class="form-label">ФИО</label>
+                    <input asp-for="FullName" class="form-control" required />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Phone" class="form-label">Телефон</label>
+                    <input asp-for="Phone" class="form-control" required />
+                    <span asp-validation-for="Phone" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Email" class="form-label">Email</label>
+                    <input asp-for="Email" class="form-control" required type="email" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Discount" class="form-label">Скидка</label>
+                    <input asp-for="Discount" class="form-control" readonly disabled />
+                    <small class="text-muted">Скидка назначается администратором</small>
+                </div>
+
+                <button type="submit" class="btn-gold">Сохранить изменения</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show alert-floating" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show alert-floating" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

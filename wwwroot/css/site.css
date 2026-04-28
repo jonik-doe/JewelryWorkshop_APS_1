@@ -1,0 +1,173 @@
+/* =============================================
+   SITE.CSS - ОБЩИЕ СТИЛИ ДЛЯ ВСЕГО САЙТА
+   ============================================= */
+/* Убрать лишние символы */
+.navbar-brand::before,
+.navbar-brand::after {
+    content: none !important;
+}
+
+:root {
+    --gold: #D4AF37;
+    --gold-dark: #c5a028;
+    --gold-light: #f5e6b8;
+    --dark: #2c2c2c;
+    --gray: #6c757d;
+    --light-gray: #f8f9fa;
+}
+
+/* ---------- Базовые стили ---------- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--dark);
+    background-color: #fff;
+    line-height: 1.6;
+}
+
+/* ---------- Навигация ---------- */
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+    .navbar-brand i {
+        color: var(--gold);
+        margin-right: 5px;
+    }
+
+.navbar-dark .navbar-nav .nav-link:hover {
+    color: var(--gold);
+}
+
+/* ---------- Футер ---------- */
+.footer {
+    margin-top: auto;
+    border-top: 1px solid #dee2e6;
+}
+
+/* ---------- Кнопки ---------- */
+.btn-gold {
+    background-color: var(--gold);
+    color: #000;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+    .btn-gold:hover {
+        background-color: var(--gold-dark);
+        color: #000;
+        transform: translateY(-2px);
+    }
+
+.btn-outline-gold {
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    background: transparent;
+    transition: all 0.3s ease;
+}
+
+    .btn-outline-gold:hover {
+        background-color: var(--gold);
+        color: #000;
+    }
+
+/* ---------- Цвета ---------- */
+.text-gold {
+    color: var(--gold);
+}
+
+.bg-gold {
+    background-color: var(--gold);
+}
+
+/* ---------- Карточки ---------- */
+.card {
+    border: none;
+    border-radius: 12px;
+    transition: transform 0.3s, box-shadow 0.3s;
+    overflow: hidden;
+}
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+/* ---------- Уведомления ---------- */
+.toast-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    animation: slideInRight 0.3s ease;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* ---------- Хлебные крошки ---------- */
+.breadcrumb {
+    background: transparent;
+    padding: 0;
+    margin-bottom: 20px;
+}
+
+.breadcrumb-item a {
+    color: var(--gold-dark);
+    text-decoration: none;
+}
+
+    .breadcrumb-item a:hover {
+        text-decoration: underline;
+    }
+
+.breadcrumb-item.active {
+    color: var(--gray);
+}
+
+/* ---------- Пагинация ---------- */
+.pagination .page-link {
+    color: var(--gold-dark);
+    border: 1px solid #dee2e6;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--gold);
+    border-color: var(--gold);
+    color: #000;
+}
+
+.pagination .page-link:hover {
+    background-color: var(--gold-light);
+    border-color: var(--gold);
+    color: #000;
+}
+
+/* ---------- Адаптивность ---------- */
+@media (max-width: 768px) {
+    .container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .toast-notification {
+        left: 20px;
+        right: 20px;
+        max-width: none;
+    }
+}

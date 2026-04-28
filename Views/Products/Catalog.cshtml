@@ -1,0 +1,158 @@
+﻿@model IEnumerable<JewelryWorkshop_APS.Models.Product>
+
+@{
+    ViewData["Title"] = "Каталог товаров";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/catalog.css" />
+}
+
+<div class="row">
+    <!-- Боковая панель с фильтрами -->
+    <div class="col-md-3">
+        <div class="filter-sidebar">
+            <h5 class="filter-title">Фильтры</h5>
+
+            <form method="get" asp-action="Catalog" id="filterForm">
+                <!-- Поиск -->
+                <div class="filter-group">
+                    <label>Поиск</label>
+                    <input type="text" name="search" class="filter-select" value="@ViewBag.CurrentSearch" placeholder="Название или артикул" />
+                </div>
+
+                <!-- Производитель -->
+                <div class="filter-group">
+                    <label>Производитель</label>
+                    <select name="manufacturerId" class="filter-select" onchange="this.form.submit()">
+                        <option value="">Все производители</option>
+                        @foreach (var man in ViewBag.Manufacturers as List<JewelryWorkshop_APS.Models.Manufacturer>)
+                        {
+                            <option value="@man.Id" selected="@(ViewBag.CurrentManufacturer == man.Id)">@man.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Теги -->
+                <div class="filter-group">
+                    <label>Теги</label>
+                    <div class="tag-cloud">
+                        @foreach (var tag in ViewBag.Tags as List<JewelryWorkshop_APS.Models.Tag>)
+                        {
+                            <a href="#" class="tag-item @(ViewBag.CurrentTag == tag.Id ? "active" : "")" data-tag-id="@tag.Id" data-tag-name="@tag.Name">@tag.Name</a>
+                        }
+                    </div>
+                    <input type="hidden" name="tagId" id="tagIdInput" value="@ViewBag.CurrentTag" />
+                </div>
+
+                <button type="submit" class="btn-gold w-100 mt-2" style="padding: 8px;">Применить</button>
+                <a asp-action="Catalog" class="btn-reset text-center mt-2 d-block">Сбросить все</a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Список товаров -->
+    <div class="col-md-9">
+        <div class="sort-bar">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <span class="mb-2 mb-md-0">Найдено: @Model.Count() товаров</span>
+                <div class="sort-buttons">
+                    <a asp-action="Catalog" asp-route-sort="new" asp-route-search="@ViewBag.CurrentSearch" asp-route-manufacturerId="@ViewBag.CurrentManufacturer" class="sort-btn @(ViewBag.CurrentSort == "new" ? "active" : "")">Новинки</a>
+                    <a asp-action="Catalog" asp-route-sort="price_asc" asp-route-search="@ViewBag.CurrentSearch" asp-route-manufacturerId="@ViewBag.CurrentManufacturer" class="sort-btn @(ViewBag.CurrentSort == "price_asc" ? "active" : "")">Цена ↑</a>
+                    <a asp-action="Catalog" asp-route-sort="price_desc" asp-route-search="@ViewBag.CurrentSearch" asp-route-manufacturerId="@ViewBag.CurrentManufacturer" class="sort-btn @(ViewBag.CurrentSort == "price_desc" ? "active" : "")">Цена ↓</a>
+                    <a asp-action="Catalog" asp-route-sort="name_asc" asp-route-search="@ViewBag.CurrentSearch" asp-route-manufacturerId="@ViewBag.CurrentManufacturer" class="sort-btn @(ViewBag.CurrentSort == "name_asc" ? "active" : "")">Название А-Я</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            @foreach (var product in Model)
+            {
+                var highPriceClass = product.Price > 1000 ? "high-price" : "";
+                <div class="col-md-4 col-sm-6 mb-4">
+                    <div class="product-card @highPriceClass">
+                        <div class="product-image-container">
+                            @{
+                                var mainImage = product.Images != null ? product.Images.FirstOrDefault(i => i.IsMain == true) : null;
+                            }
+                            @if (mainImage != null)
+                            {
+                                <img src="@mainImage.Path" class="product-image" alt="@product.Name">
+                            }
+                            else
+                            {
+                                <img src="~/images/no-image.png" class="product-image" alt="Нет фото">
+                            }
+                        </div>
+                        <div class="p-3">
+                            <h5 class="product-title">@product.Name</h5>
+                            <p class="product-article">Арт. @product.Article</p>
+
+                            <div class="price-block mb-2">
+                                @if (product.OldPrice.HasValue && product.DiscountPercent.HasValue)
+                                {
+                                    <span class="old-price">@product.OldPrice.Value.ToString("N0") ₽</span>
+                                    <span class="discount-badge">-@product.DiscountPercent.Value%</span>
+                                    <div class="current-price">@product.Price.ToString("N0") ₽</div>
+                                }
+                                else
+                                {
+                                    <div class="current-price">@product.Price.ToString("N0") ₽</div>
+                                }
+                            </div>
+
+                            @if (product.StockQuantity > 0)
+                            {
+                                <span class="stock-badge stock-in mb-2 d-inline-block">В наличии (@product.StockQuantity шт.)</span>
+                            }
+                            else if (product.Availability == "ожидается")
+                            {
+                                <span class="stock-badge stock-expected mb-2 d-inline-block">Ожидается</span>
+                            }
+                            else
+                            {
+                                <span class="stock-badge stock-out mb-2 d-inline-block">Нет в наличии</span>
+                            }
+
+                            <div class="mt-2 d-flex gap-2">
+                                <a asp-action="Details" asp-route-id="@product.Id" class="btn-outline-gold flex-grow-1 text-center">Подробнее</a>
+                                @if (product.StockQuantity > 0)
+                                {
+                                    <form asp-controller="Cart" asp-action="Add" method="post" class="flex-grow-1">
+                                        <input type="hidden" name="productId" value="@product.Id" />
+                                        <input type="hidden" name="quantity" value="1" />
+                                        <button type="submit" class="btn-gold w-100">В корзину</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h4>Ничего не найдено</h4>
+                <p class="text-muted">Попробуйте изменить параметры поиска или фильтры</p>
+                <a asp-action="Catalog" class="btn-gold">Сбросить фильтры</a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.tag-item').forEach(tag => {
+            tag.addEventListener('click', function(e) {
+                e.preventDefault();
+                const tagId = this.dataset.tagId;
+                document.getElementById('tagIdInput').value = tagId;
+                document.getElementById('filterForm').submit();
+            });
+        });
+    </script>
+}

@@ -1,0 +1,122 @@
+﻿@model IEnumerable<JewelryWorkshop_APS.Models.Wishlist>
+
+@{
+    ViewData["Title"] = "Избранное";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/wishlist.css" />
+}
+
+@if (!Model.Any())
+{
+    <div class="empty-wishlist">
+        <div class="empty-wishlist-icon">
+            <i class="far fa-heart"></i>
+        </div>
+        <h3>Ваше избранное пусто</h3>
+        <p class="text-muted">Добавляйте товары в избранное, чтобы не потерять понравившиеся</p>
+        <a asp-controller="Products" asp-action="Catalog" class="btn-cart" style="display: inline-block; width: auto; padding: 10px 30px;">Перейти в каталог</a>
+    </div>
+}
+else
+{
+    <div class="wishlist-header">
+        <h1 class="wishlist-title">Избранное</h1>
+        <span class="text-muted">@Model.Count() товаров</span>
+    </div>
+
+    <div class="wishlist-grid">
+        @foreach (var item in Model)
+        {
+            <div class="wishlist-card">
+                <form asp-action="Remove" method="post" class="wishlist-remove-form">
+                    <input type="hidden" name="id" value="@item.Id" />
+                    <button type="submit" class="wishlist-remove" title="Удалить из избранного">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </form>
+
+                <div class="wishlist-image-container">
+                    @{
+                        var mainImage = item.Product.Images != null ? item.Product.Images.FirstOrDefault(i => i.IsMain == true) : null;
+                    }
+                    @if (mainImage != null)
+                    {
+                        <img src="@mainImage.Path" class="wishlist-image" alt="@item.Product.Name">
+                    }
+                    else
+                    {
+                        <img src="~/images/no-image.png" class="wishlist-image" alt="Нет фото">
+                    }
+                </div>
+
+                <div class="wishlist-info">
+                    <h5 class="wishlist-product-title" title="@item.Product.Name">@item.Product.Name</h5>
+                    <p class="wishlist-product-article">Арт. @item.Product.Article</p>
+
+                    <div class="price-block">
+                        @if (item.Product.OldPrice.HasValue && item.Product.DiscountPercent.HasValue)
+                        {
+                            <span class="wishlist-old-price">@item.Product.OldPrice.Value.ToString("N0") ₽</span>
+                            <span class="discount-badge ms-2">-@item.Product.DiscountPercent.Value%</span>
+                            <div class="wishlist-current-price">@item.Product.Price.ToString("N0") ₽</div>
+                        }
+                        else
+                        {
+                            <div class="wishlist-current-price">@item.Product.Price.ToString("N0") ₽</div>
+                        }
+                    </div>
+
+                    @if (item.Product.StockQuantity > 0)
+                    {
+                        <span class="stock-badge stock-in">В наличии (@item.Product.StockQuantity шт.)</span>
+                    }
+                    else
+                    {
+                        <span class="stock-badge stock-out">Нет в наличии</span>
+                    }
+
+                    <div class="wishlist-actions">
+                        @if (item.Product.StockQuantity > 0)
+                        {
+                            <form asp-action="AddToCart" method="post" style="flex: 1;">
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <input type="hidden" name="wishlistId" value="@item.Id" />
+                                <button type="submit" class="btn-cart w-100">
+                                    <i class="fas fa-shopping-cart"></i> В корзину
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <button class="btn-cart w-100" disabled style="opacity: 0.5;">
+                                <i class="fas fa-shopping-cart"></i> Нет в наличии
+                            </button>
+                        }
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId" class="btn-details">
+                            Подробнее
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show fixed-top m-3" style="max-width: 400px; right: 0; left: auto; z-index: 9999;" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show fixed-top m-3" style="max-width: 400px; right: 0; left: auto; z-index: 9999;" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}

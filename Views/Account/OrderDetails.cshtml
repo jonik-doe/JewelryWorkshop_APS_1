@@ -1,0 +1,145 @@
+﻿@model JewelryWorkshop_APS.Models.Order
+
+@{
+    ViewData["Title"] = $"Заказ №{Model.OrderNumber}";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" />
+}
+
+<div class="mb-3">
+    <a asp-action="MyOrders" class="btn-outline-gold">
+        <i class="fas fa-arrow-left"></i> Назад к заказам
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- Информация о заказе -->
+        <div class="detail-section">
+            <h4 class="detail-title">Информация о заказе</h4>
+            <div class="info-row">
+                <div class="info-label">Номер заказа:</div>
+                <div class="info-value">@Model.OrderNumber</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Статус:</div>
+                <div class="info-value">
+                    <span class="order-status status-@Model.Status?.Name?.ToLower().Replace(" ", "")">
+                        @Model.Status?.Name
+                    </span>
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Дата создания:</div>
+                <div class="info-value">@Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")</div>
+            </div>
+            @if (Model.CompletionDate.HasValue)
+            {
+                <div class="info-row">
+                    <div class="info-label">Дата завершения:</div>
+                    <div class="info-value">@Model.CompletionDate.Value.ToString("dd.MM.yyyy HH:mm")</div>
+                </div>
+            }
+
+            <!-- Кнопка отмены заказа (только для статусов "новый" или "обрабатывается") -->
+            @if (Model.StatusId == 1 || Model.StatusId == 2)
+            {
+                <div class="info-row mt-3">
+                    <div class="info-label"></div>
+                    <div class="info-value">
+                        <form asp-action="CancelOrder" method="post" onsubmit="return confirm('Вы уверены, что хотите отменить этот заказ?');">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                <i class="fas fa-times-circle"></i> Отменить заказ
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Способы доставки и оплаты -->
+        <div class="detail-section">
+            <h4 class="detail-title">Доставка и оплата</h4>
+            <div class="info-row">
+                <div class="info-label">Способ доставки:</div>
+                <div class="info-value">@Model.DeliveryMethod?.Name</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Способ оплаты:</div>
+                <div class="info-value">@Model.PaymentMethod?.Name</div>
+            </div>
+        </div>
+
+        <!-- Состав заказа -->
+        <div class="detail-section">
+            <h4 class="detail-title">Состав заказа</h4>
+            @if (Model.Checks != null && Model.Checks.Any())
+            {
+                <div class="order-items">
+                    @foreach (var check in Model.Checks)
+                    {
+                        <div class="order-item">
+                            <div class="order-item-name">
+                                <strong>@check.Product?.Name</strong><br />
+                                <small class="text-muted">Арт. @check.Product?.Article</small>
+                            </div>
+                            <div class="order-item-quantity">x @check.Quantity</div>
+                            <div class="order-item-price">
+                                @check.PriceAtMoment.ToString("N0") ₽<br />
+                                <small class="text-muted">за шт.</small>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="order-footer" style="margin-top: 15px;">
+                    <div class="order-total">
+                        Итого: @Model.TotalAmount.ToString("N0") ₽
+                    </div>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">Нет товаров в заказе</p>
+            }
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Информация о получателе -->
+        <div class="detail-section">
+            <h4 class="detail-title">Получатель</h4>
+            <div class="info-row">
+                <div class="info-label">ФИО:</div>
+                <div class="info-value">@Model.User?.FullName</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Телефон:</div>
+                <div class="info-value">@Model.User?.Phone</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Email:</div>
+                <div class="info-value">@Model.User?.Email</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show alert-floating" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show alert-floating" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}

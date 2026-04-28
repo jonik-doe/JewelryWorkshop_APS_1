@@ -1,0 +1,31 @@
+﻿@{
+    ViewData["Title"] = "Тест POST";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Тест POST запроса</title>
+    <meta charset="utf-8" />
+</head>
+<body>
+    <h2>Тест отправки POST запроса</h2>
+
+    <form action="/Test/Checkout" method="post">
+        <div>
+            <label>Способ доставки:</label>
+            <input type="text" name="deliveryMethod" value="Курьером" />
+        </div>
+        <div>
+            <label>Способ оплаты:</label>
+            <input type="text" name="paymentMethod" value="Картой онлайн" />
+        </div>
+        <button type="submit">Отправить POST</button>
+    </form>
+
+    <hr />
+
+    <a href="/Test/Checkout">Проверить GET запрос</a>
+</body>
+</html>

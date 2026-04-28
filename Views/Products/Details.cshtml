@@ -1,0 +1,262 @@
+﻿@model JewelryWorkshop_APS.Models.Product
+
+@{
+    ViewData["Title"] = Model.Name;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/catalog.css" />
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <!-- Основное изображение -->
+            @{
+                var mainImage = Model.Images != null ? Model.Images.FirstOrDefault(i => i.IsMain == true) : null;
+            }
+            @if (mainImage != null)
+            {
+                <img src="@mainImage.Path" class="product-detail-image" id="mainImage" alt="@Model.Name">
+            }
+            else
+            {
+                <img src="~/images/no-image.png" class="product-detail-image" id="mainImage" alt="Нет фото">
+            }
+
+            <!-- Миниатюры -->
+            @if (Model.Images != null && Model.Images.Count > 1)
+            {
+                <div class="thumbnail-images mt-3">
+                    @foreach (var img in Model.Images)
+                    {
+                        <img src="@img.Path" class="thumbnail @(img.IsMain ? "active" : "")"
+                             onclick="document.getElementById('mainImage').src = this.src; document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active')); this.classList.add('active');">
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="col-md-6">
+            <h1 class="mb-3">@Model.Name</h1>
+            <p class="text-muted mb-3">Артикул: @Model.Article</p>
+
+            @if (Model.Manufacturer != null)
+            {
+                <p class="mb-2"><strong>Производитель:</strong> @Model.Manufacturer.Name</p>
+            }
+
+            @if (Model.UnitOfMeasure != null)
+            {
+                <p class="mb-3"><strong>Единица измерения:</strong> @Model.UnitOfMeasure.Type</p>
+            }
+
+            <!-- Цена -->
+            <div class="price-block my-4">
+                @if (Model.OldPrice.HasValue && Model.DiscountPercent.HasValue)
+                {
+                    <span class="old-price fs-4 me-2">@Model.OldPrice.Value.ToString("N0") ₽</span>
+                    <span class="discount-badge fs-6">-@Model.DiscountPercent.Value%</span>
+                    <div class="current-price fs-2 mt-2">@Model.Price.ToString("N0") ₽</div>
+                }
+                else
+                {
+                    <div class="current-price fs-2">@Model.Price.ToString("N0") ₽</div>
+                }
+            </div>
+
+            <!-- Наличие -->
+            @if (Model.StockQuantity > 0)
+            {
+                <div class="mb-3">
+                    <span class="stock-badge stock-in">В наличии (@Model.StockQuantity шт.)</span>
+                </div>
+            }
+            else if (Model.Availability == "ожидается")
+            {
+                <div class="mb-3">
+                    <span class="stock-badge stock-expected">Ожидается поступление</span>
+                </div>
+            }
+            else
+            {
+                <div class="mb-3">
+                    <span class="stock-badge stock-out">Нет в наличии</span>
+                </div>
+            }
+
+            <!-- Кнопки -->
+            @{
+                var userId = Context.Session.GetInt32("UserId");
+                var isInWishlist = ViewBag.IsInWishlist ?? false;
+            }
+
+            <div class="mt-4 d-flex gap-2 flex-wrap">
+                <!-- Кнопка в корзину -->
+                @if (Model.StockQuantity > 0)
+                {
+                    <form asp-controller="Cart" asp-action="Add" method="post" class="flex-grow-1">
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <div class="input-group">
+                            <input type="number" name="quantity" class="form-control quantity-input" value="1" min="1" max="@Model.StockQuantity" style="width: 80px;" />
+                            <button type="submit" class="btn btn-gold">
+                                <i class="fas fa-shopping-cart"></i> Добавить в корзину
+                            </button>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <button class="btn btn-secondary flex-grow-1 py-2" disabled>
+                        <i class="fas fa-times-circle"></i> Нет в наличии
+                    </button>
+                }
+
+                <!-- Кнопка в избранное (только для авторизованных) -->
+                @if (userId.HasValue)
+                {
+                    if (!isInWishlist)
+                    {
+                        <form asp-controller="Wishlist" asp-action="Add" method="post">
+                            <input type="hidden" name="productId" value="@Model.Id" />
+                            <button type="submit" class="btn btn-outline-danger py-2 px-4" title="Добавить в избранное">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-controller="Wishlist" asp-action="Remove" method="post">
+                            <input type="hidden" name="productId" value="@Model.Id" />
+                            <button type="submit" class="btn btn-danger py-2 px-4" title="Удалить из избранного">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                        </form>
+                    }
+                }
+            </div>
+
+            <!-- Теги -->
+            @if (Model.ProductTags != null && Model.ProductTags.Any())
+            {
+                <div class="mt-4">
+                    <strong>Теги:</strong>
+                    <div class="tag-cloud mt-2">
+                        @foreach (var pt in Model.ProductTags)
+                        {
+                            <span class="tag-item">@pt.Tag?.Name</span>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Описание -->
+            @if (!string.IsNullOrEmpty(Model.Description))
+            {
+                <div class="mt-4">
+                    <h5>Описание</h5>
+                    <p class="text-muted">@Model.Description</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Отзывы -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3>Отзывы</h3>
+            <hr />
+
+            @if (ViewBag.Reviews != null && ((List<JewelryWorkshop_APS.Models.Review>)ViewBag.Reviews).Any())
+            {
+                foreach (var review in ViewBag.Reviews as List<JewelryWorkshop_APS.Models.Review>)
+                {
+                    <div class="review-card">
+                        <div class="review-header">
+                            <span class="review-author">@review.User?.FullName</span>
+                            <span class="review-date">@review.CreatedDate.ToString("dd.MM.yyyy")</span>
+                        </div>
+                        <div class="rating-stars mb-2">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                if (i <= review.Rating)
+                                {
+                                    <i class="fas fa-star filled"></i>
+                                }
+                                else
+                                {
+                                    <i class="far fa-star empty"></i>
+                                }
+                            }
+                        </div>
+                        <p>@review.Comment</p>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-muted">Пока нет отзывов. Будьте первым!</p>
+            }
+
+            <!-- Форма добавления отзыва -->
+            @if (userId != null)
+            {
+                <div class="mt-4">
+                    <h5>Оставить отзыв</h5>
+                    <form asp-action="AddReview" asp-controller="Products" method="post">
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <div class="mb-3">
+                            <label class="form-label">Оценка</label>
+                            <select name="rating" class="form-select" style="width: auto;">
+                                <option value="5">5 - Отлично</option>
+                                <option value="4">4 - Хорошо</option>
+                                <option value="3">3 - Средне</option>
+                                <option value="2">2 - Плохо</option>
+                                <option value="1">1 - Ужасно</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Комментарий</label>
+                            <textarea name="comment" class="form-control" rows="3" placeholder="Поделитесь впечатлением о товаре..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-gold">Отправить отзыв</button>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <p class="mt-3"><a asp-controller="Account" asp-action="Login">Войдите</a>, чтобы оставить отзыв</p>
+            }
+        </div>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show fixed-top m-3" style="max-width: 400px; right: 0; left: auto; z-index: 9999;" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show fixed-top m-3" style="max-width: 400px; right: 0; left: auto; z-index: 9999;" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        // Изменение количества при добавлении в корзину
+        document.querySelectorAll('.quantity-input').forEach(input => {
+            input.addEventListener('change', function() {
+                if (this.value < 1) this.value = 1;
+                var max = parseInt(this.getAttribute('max'));
+                if (max && this.value > max) this.value = max;
+            });
+        });
+    </script>
+}
